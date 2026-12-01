@@ -41,9 +41,9 @@ if not exist "%UNILEVER_PATH%\" (
 )
 
 REM ---- Validar que exista la carpeta del control ----
-if not exist "%UNILEVER_PATH%\IOPs Control Documentos Nuevo - Deliver\%CONTROL%\" (
+if not exist "%UNILEVER_PATH%\Evidence GCH - Documents\2026\%CONTROL%\" (
     echo.
-    echo [ERROR] No existe la carpeta del control: %UNILEVER_PATH%\IOPs Control Documentos Nuevo - Deliver\%CONTROL%
+    echo [ERROR] No existe la carpeta del control: %UNILEVER_PATH%\Evidence GCH - Documents\2026\%CONTROL%
     pause
     exit /b 1
 )

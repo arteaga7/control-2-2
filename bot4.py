@@ -43,22 +43,19 @@ print(f"\nSe ejecuta {BOT} del control {CONTROL} para el mes {MONTH}.\n")
 
 if CONTROL == "OTB C3.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
-        "Evidence GCH - Documents" / "2. Non SOX" / \
-        "2026" / "OTC" / "Order Fulfilment" / "OTB C3.2"
+        "Evidence GCH - Documents" / "2026" / "OTB C3.2"
     COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
     REPORT_NAME = "Monthly"
     SHEET_NAME = "Rep. Auditoria"
 elif CONTROL == "OTB C5.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
-        "Evidence GCH - Documents" / "1. SOX" / "2026" / \
-        "OTC" / "Customer Billing" / "OTB C5.2"
+        "Evidence GCH - Documents" / "2026" / "OTB C5.2"
     COLS_REPORT = ["Responsable", "Justification"]
     REPORT_NAME = "CHI"
     SHEET_NAME = "Reporte"
 else:
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
-        "Evidence GCH - Documents" / "2. Non SOX" / \
-        "2026" / "OTC" / "Order Management" / "OTB C2.2"
+        "Evidence GCH - Documents" / "2026" / "OTB C2.2"
     COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
     REPORT_NAME = "Monthly"
     SHEET_NAME = "Rep. Auditoria"
@@ -68,7 +65,7 @@ JUSTIFICATION_FOLDER = SHAREPOINT_PATH / MONTH / "2. Justification"
 APPOVAL_FOLDER = SHAREPOINT_PATH / MONTH / "3. Approval"
 CAPGEMINI_FOLDER_PATH = Path(UNILEVER_PATH) / "SKY_CE - emails_capgemini"
 log_file = UNILEVER_PATH / "control_logs.txt"
-retardo = 5
+retardo = 2
 # --------Mail content ------------
 saludo = "Hola Equipo,<br><br>"
 despedida = "<br><br>Saludos."
@@ -100,9 +97,10 @@ def approval_22_or_32(df_no_feed: pd.DataFrame, df_feed: pd.DataFrame):
                 f"\n✅ Control {CONTROL} aprobado para:\n{df_feed}\nNo se ejecuta Bot6.")
         else:
             print(
-                f"\n⚠️ Control {CONTROL} incompleto, faltan usuarios por responder.")
+                f"\n⚠️  Control {CONTROL} incompleto, faltan usuarios por responder.")
     else:
-        print(f"\n⚠️ Control {CONTROL} incompleto, no hay mail de aprobacion.")
+        print(
+            f"\n⚠️  Control {CONTROL} incompleto, no hay mail de aprobacion.")
 
 
 def df_no_feed_not_empty(df_no_feed: pd.DataFrame, last_exec_bot2: datetime):
