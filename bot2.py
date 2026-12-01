@@ -41,22 +41,19 @@ print(f"\nSe ejecuta {BOT} del control {CONTROL} para el mes {MONTH}.\n")
 
 if CONTROL == "OTB C3.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
-        "Evidence GCH - Documents" / "2. Non SOX" / \
-        "2026" / "OTC" / "Order Fulfilment" / "OTB C3.2"
+        "Evidence GCH - Documents" / "2026" / "OTB C3.2"
     COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
     REPORT_NAME = "Monthly"
     SHEET_NAME = "Rep. Auditoria"
 elif CONTROL == "OTB C5.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
-        "Evidence GCH - Documents" / "1. SOX" / "2026" / \
-        "OTC" / "Customer Billing" / "OTB C5.2"
+        "Evidence GCH - Documents" / "2026" / "OTB C5.2"
     COLS_REPORT = ["Responsable", "Justification"]
     REPORT_NAME = "CHI"
     SHEET_NAME = "Reporte"
 else:
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
-        "Evidence GCH - Documents" / "2. Non SOX" / \
-        "2026" / "OTC" / "Order Management" / "OTB C2.2"
+        "Evidence GCH - Documents" / "2026" / "OTB C2.2"
     COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
     REPORT_NAME = "Monthly"
     SHEET_NAME = "Rep. Auditoria"
