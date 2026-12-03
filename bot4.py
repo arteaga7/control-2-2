@@ -14,7 +14,6 @@ import argparse
 from pathlib import Path
 import sys
 
-# Fuerza UTF-8 en la salida (necesario en el .exe de PyInstaller en Windows)
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8", errors="replace")
@@ -26,10 +25,9 @@ else:
     PROJECT_DIR = Path(__file__).resolve().parent
 
 load_dotenv(PROJECT_DIR / ".env")
-
 parser = argparse.ArgumentParser()
 parser.add_argument("--unilever_path", type=Path,
-                    default=Path(r"C:\SharePoints\Unilever"))
+                    default=Path(r"C:\Users\Bulmaro.Espinoza\Unilever"))
 parser.add_argument("--control", default="OTB C3.2")
 parser.add_argument("--month", default="10. Octubre")
 parser.add_argument("--bot", default="Bot4")
@@ -53,7 +51,7 @@ elif CONTROL == "OTB C5.2":
     COLS_REPORT = ["Responsable", "Justification"]
     REPORT_NAME = "CHI"
     SHEET_NAME = "Reporte"
-else:
+elif CONTROL == "OTB C2.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C2.2"
     COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
@@ -147,15 +145,15 @@ def bot4(df: pd.DataFrame, last_exec_bot2: datetime):
 def main():
     month_folder = SHAREPOINT_PATH / MONTH
     if not month_folder.is_dir():
-        print(f"❌ La carpeta del mes no existe: '{month_folder}'")
+        print(f"\n❌ La carpeta del mes no existe: '{month_folder}'")
         return False
     if not REPORT_FOLDER.is_dir():
-        print(f"❌ La carpeta del reporte no existe: '{REPORT_FOLDER}'")
+        print(f"\n❌ La carpeta del reporte no existe: '{REPORT_FOLDER}'")
         return False
 
     df = read_xlsx(REPORT_FOLDER, COLS_REPORT, REPORT_NAME, SHEET_NAME)
     if df.empty:
-        print(f"🚨 No hay {REPORT_NAME} Report. Ejecute 'Bot2' para mandar correo correspondiente " +
+        print(f"\n🚨 No hay {REPORT_NAME} Report. Ejecute 'Bot2' para mandar correo correspondiente " +
               "o si hizo modificaciones recientemente, espere unos minutos y vuelva a intentar.")
         return False
 
@@ -170,20 +168,20 @@ def main():
         f"El Bot2 del control '{CONTROL}' se ejecuto correctamente el {last_exec_bot2}.")
     if not (datetime.now() > last_exec_bot2 + timedelta(minutes=retardo)):
         print(
-            f"🚨 El Bot2 se ejecuto recientemente (menos de {retardo} minutes), espere {retardo} minutes mas para ejecutar Bot4.")
+            f"\n🚨 El Bot2 se ejecuto recientemente (menos de {retardo} minutes), espere {retardo} minutes mas para ejecutar Bot4.")
         return False
 
     mailto_report = read_msg(folder_path=REPORT_FOLDER, n_mails=1,
                              extension="*.msg", property="to")
     if len(mailto_report) == 0:
         print(
-            f"🚨 No hay evidencia en la carpeta '{REPORT_FOLDER}'. Ejecute 'Bot2' para mandar el correo correspondiente.")
+            f"\n🚨 No hay evidencia en la carpeta '{REPORT_FOLDER}'. Ejecute 'Bot2' para mandar el correo correspondiente.")
         return False
 
     df = df.drop_duplicates(subset=[COLS_REPORT[0]])
     df_na = df[df[COLS_REPORT[0]].isna()]
     if not df_na.empty:
-        print("⚠️ Hay Responsables con valores nulos")
+        print("\n⚠️ Hay Responsables con valores nulos")
     df = df[df[COLS_REPORT[0]].notna()]
     df = compare_col_content(df=df, col=COLS_REPORT[0],
                              new_col="Enviado", mails=mailto_report)
