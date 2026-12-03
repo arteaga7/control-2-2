@@ -13,7 +13,6 @@ import argparse
 from pathlib import Path
 import sys
 
-# Fuerza UTF-8 en la salida (necesario en el .exe de PyInstaller en Windows)
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8", errors="replace")
@@ -25,10 +24,9 @@ else:
     PROJECT_DIR = Path(__file__).resolve().parent
 
 load_dotenv(PROJECT_DIR / ".env")
-
 parser = argparse.ArgumentParser()
 parser.add_argument("--unilever_path", type=Path,
-                    default=Path(r"C:\SharePoints\Unilever"))
+                    default=Path(r"C:\Users\Bulmaro.Espinoza\Unilever"))
 parser.add_argument("--control", default="OTB C3.2")
 parser.add_argument("--month", default="10. Octubre")
 parser.add_argument("--bot", default="Bot2")
@@ -51,7 +49,7 @@ elif CONTROL == "OTB C5.2":
     COLS_REPORT = ["Responsable", "Justification"]
     REPORT_NAME = "CHI"
     SHEET_NAME = "Reporte"
-else:
+elif CONTROL == "OTB C2.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C2.2"
     COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
@@ -86,16 +84,16 @@ def build_mail(cuerpo: str) -> str:
 def main() -> bool:
     month_folder = SHAREPOINT_PATH / MONTH
     if not month_folder.is_dir():
-        print(f"❌ La carpeta del mes no existe: '{month_folder}'")
+        print(f"\n❌ La carpeta del mes no existe: '{month_folder}'")
         return False
     if not REPORT_FOLDER.is_dir():
-        print(f"❌ La carpeta del reporte no existe: '{REPORT_FOLDER}'")
+        print(f"\n❌ La carpeta del reporte no existe: '{REPORT_FOLDER}'")
         return False
 
     df = read_xlsx(REPORT_FOLDER, COLS_REPORT, REPORT_NAME, SHEET_NAME)
     if df.empty:
         notify(
-            f"🚨 No hay {REPORT_NAME} Report.{nota}", missing_report, CONTROL)
+            f"\n🚨 No hay {REPORT_NAME} Report.{nota}", missing_report, CONTROL)
         return False
 
     mailto_report = read_msg(folder_path=REPORT_FOLDER, n_mails=1,
@@ -103,14 +101,14 @@ def main() -> bool:
 
     if len(mailto_report) == 0:
         notify(
-            f"🚨 No hay correo de evidencia para evaluar.{nota}", missing_evidence, CONTROL)
+            f"\n🚨 No hay correo de evidencia para evaluar.{nota}", missing_evidence, CONTROL)
         return False
 
     df = df.drop_duplicates(subset=[COLS_REPORT[0]])
     df_na = df[df[COLS_REPORT[0]].isna()]
     if not df_na.empty:
         notify(
-            f"⚠️ Hay Responsables con valores nulos.\n{nota}", mising_responsibles, CONTROL)
+            f"\n⚠️ Hay Responsables con valores nulos.\n{nota}", mising_responsibles, CONTROL)
         df = df[df[COLS_REPORT[0]].notna()]
 
     df = compare_col_content(df=df, col=COLS_REPORT[0],
