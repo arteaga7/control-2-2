@@ -29,32 +29,29 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--unilever_path", type=Path,
                     default=Path(r"C:\Users\Bulmaro.Espinoza\Unilever"))
 parser.add_argument("--control", default="OTB C3.2")
-parser.add_argument("--month", default="10. Octubre")
+parser.add_argument("--month", default="8. Agosto")
 parser.add_argument("--bot", default="Bot4")
 args = parser.parse_args()
 UNILEVER_PATH = args.unilever_path
 CONTROL = args.control
 MONTH = args.month
 BOT = args.bot
-
+COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
 print(f"\nSe ejecuta {BOT} del control {CONTROL} para el mes {MONTH}.\n")
 
 if CONTROL == "OTB C3.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C3.2"
-    COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
     REPORT_NAME = "Monthly"
     SHEET_NAME = "Rep. Auditoria"
 elif CONTROL == "OTB C5.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C5.2"
-    COLS_REPORT = ["Responsable", "Justification"]
     REPORT_NAME = "CHI"
     SHEET_NAME = "Reporte"
 elif CONTROL == "OTB C2.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C2.2"
-    COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
     REPORT_NAME = "Monthly"
     SHEET_NAME = "Rep. Auditoria"
 
@@ -82,8 +79,31 @@ Para el mes "{mes}" del control "{control}".<br><br>
 Por favor enviar email a sus respectivos WL2 (Line Manager).
 <br><br>
 Saludos."""
+no_aprove_mails = """Hola Equipo,<br><br>
+Las siguientes personas no enviaron sus emails de aprobacion:<br><br>
+{df}
+<br><br>
+Para el mes "{mes}" del control "{control}".<br><br>
+Por favor revisar el inbox y actualizar el SharePoint con los emails de aprobacion (si aplica).
+<br><br>
+Saludos."""
 success_template = f"""{saludo}Control "{CONTROL}" completo para el mes "{MONTH}"{despedida}."""
 nota = "\n--------------------------------\nSe envia el siguiente correo...\n--------------------------------\n"
+
+
+def approval_52(df_feed: pd.DataFrame):
+    """This code is executed if df_feed is not empty and control is 5.2."""
+    from_approval = []
+    from_approval = read_msg(folder_path=APPOVAL_FOLDER,
+                             extension="*.msg", property="sender")
+    df_feed = compare_col_content(df=df_feed, col=COLS_REPORT[0],
+                                  new_col="Approval", mails=from_approval)
+    df_aprove = df_feed[df_feed["Approval"] == True]
+    df_no_aprove = df_feed[df_feed["Approval"] == False]
+    if not df_no_aprove.empty:
+        print_mail(nota, df_no_aprove, no_aprove_mails, MONTH, CONTROL)
+    if not df_aprove.empty:
+        print(f"\n✅ Control 5.2 aprobado para:\n{df_aprove}\n")
 
 
 def approval_22_or_32(df_no_feed: pd.DataFrame, df_feed: pd.DataFrame):
@@ -103,7 +123,7 @@ def approval_22_or_32(df_no_feed: pd.DataFrame, df_feed: pd.DataFrame):
 
 def df_no_feed_not_empty(df_no_feed: pd.DataFrame, last_exec_bot2: datetime):
     """This code is executed if df_no_feed is not empty."""
-    # post_inbox()
+    post_inbox()
     remitentes = extract_from_inbox(CAPGEMINI_FOLDER_PATH, last_exec_bot2)
     if len(remitentes) > 0:
         print("Se encontraron emails en inbox de los siguientes responsables:\n")
@@ -139,7 +159,7 @@ def bot4(df: pd.DataFrame, last_exec_bot2: datetime):
     if not df_feed.empty and CONTROL in ["OTB C2.2", "OTB C3.2"]:
         approval_22_or_32(df_no_feed, df_feed)
     if not df_feed.empty and CONTROL == "OTB C5.2":
-        pass
+        approval_52(df_feed)
 
 
 def main():
@@ -165,7 +185,7 @@ def main():
                       (df_time["Exito"] == True)]
     last_exec_bot2 = df_time.loc[df_time["Bot"] == "Bot2", "Fecha"].max()
     print(
-        f"El Bot2 del control '{CONTROL}' se ejecuto correctamente el {last_exec_bot2}.")
+        f"El Bot2 del control '{CONTROL}' se ejecuto correctamente el '{last_exec_bot2}'.")
     if not (datetime.now() > last_exec_bot2 + timedelta(minutes=retardo)):
         print(
             f"\n🚨 El Bot2 se ejecuto recientemente (menos de {retardo} minutes), espere {retardo} minutes mas para ejecutar Bot4.")

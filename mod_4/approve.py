@@ -8,6 +8,7 @@ from mod_2.report import get_files
 # Patrones positivos
 PATRONES_POSITIVOS = [
     r"\baprobad[oa]s?\b",
+    r"\baprovad[oa]s?\b",
     r"\bautorizad[oa]s?\b",
     r"\baceptad[oa]s?\b",
     r"\bse\s+dejar[aá]\s+pasar\b",
@@ -21,6 +22,7 @@ PATRONES_POSITIVOS = [
     r"\baprovad[oa]s?\b",
     r"\baprovad[oa]\s+com\s+(?:detalhes|observações|comentários|comentarios)\b"
     r"\baceitos?\b",
+    r"\bapproving?\b",
 ]
 
 # Patrones negativos
@@ -73,8 +75,9 @@ def clasificar_texto(texto) -> bool:
         coincidencias = re.findall(patron, texto, re.IGNORECASE)
         negativos_encontrados.extend(coincidencias)
 
-    if positivos_encontrados:
-        # print(f"Coincidencias positivas: {positivos_encontrados}")
+    if len(positivos_encontrados) > 0:
+        print(
+            f"Email de aprobacion encontrado. Coincidencias positivas: {positivos_encontrados}")
         return True
     else:
         # print(f"Coincidencias negativas: {negativos_encontrados}")
@@ -88,7 +91,7 @@ def approve_msg(folder_path: Path) -> bool:
     if len(msg_file) > 0:
         msg_file = msg_file[0]
     else:
-        print(f"No se encontró ningún archivo '.msg' en {folder_path}")
+        print(f"No se encontró ningún archivo '.msg' en '{folder_path}'")
         return False
 
     file_path = folder_path / msg_file
