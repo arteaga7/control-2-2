@@ -36,23 +36,20 @@ CONTROL = args.control
 MONTH = args.month
 BOT = args.bot
 print(f"\nSe ejecuta {BOT} del control {CONTROL} para el mes {MONTH}.\n")
-
+COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
 if CONTROL == "OTB C3.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C3.2"
-    COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
     REPORT_NAME = "Monthly"
     SHEET_NAME = "Rep. Auditoria"
 elif CONTROL == "OTB C5.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C5.2"
-    COLS_REPORT = ["Responsable", "Justification"]
     REPORT_NAME = "CHI"
     SHEET_NAME = "Reporte"
 elif CONTROL == "OTB C2.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C2.2"
-    COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
     REPORT_NAME = "Monthly"
     SHEET_NAME = "Rep. Auditoria"
 

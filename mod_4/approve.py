@@ -3,6 +3,8 @@ from pathlib import Path
 import re
 import html
 import extract_msg
+import os
+import pandas as pd
 from mod_2.report import get_files
 
 # Patrones positivos
@@ -98,3 +100,14 @@ def approve_msg(folder_path: Path) -> bool:
     msg_body = get_msg_body(file_path)
     # print(msg_body)
     return clasificar_texto(msg_body)
+
+
+def save_df(df, nombre_hoja, ruta):
+    # Excel permite máx. 31 caracteres
+    nombre_hoja = str(nombre_hoja)[:31]
+    if os.path.exists(ruta):
+        with pd.ExcelWriter(ruta, engine="openpyxl", mode="a", if_sheet_exists="replace") as writer:
+            df.to_excel(writer, sheet_name=nombre_hoja, index=False)
+    else:
+        with pd.ExcelWriter(ruta, engine="openpyxl", mode="w") as writer:
+            df.to_excel(writer, sheet_name=nombre_hoja, index=False)

@@ -3,7 +3,7 @@ bot4.py: Check if there are evidences (*.msg) in "2. Justification" folder...
 Executable:
 uv run pyinstaller --onefile --name bot4 --paths . --collect-all extract_msg bot4.py
 """
-from mod_4.approve import approve_msg
+from mod_4.approve import approve_msg, save_df
 from mod_4.inbox import post_inbox, extract_from_inbox
 from mod_2.mail import read_msg, print_mail
 from mod_2.report import read_xlsx, compare_col_content
@@ -29,7 +29,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--unilever_path", type=Path,
                     default=Path(r"C:\Users\Bulmaro.Espinoza\Unilever"))
 parser.add_argument("--control", default="OTB C3.2")
-parser.add_argument("--month", default="8. Agosto")
+parser.add_argument("--month", default="10. Octubre")
 parser.add_argument("--bot", default="Bot4")
 args = parser.parse_args()
 UNILEVER_PATH = args.unilever_path
@@ -61,6 +61,8 @@ APPOVAL_FOLDER = SHAREPOINT_PATH / MONTH / "3. Approval"
 CAPGEMINI_FOLDER_PATH = Path(UNILEVER_PATH) / "SKY_CE - emails_capgemini"
 log_file = UNILEVER_PATH / "control_logs.txt"
 retardo = 2
+time_now = datetime.now().strftime('%Y-%m-%d %H-%M')
+REPORTE_EXCEL = UNILEVER_PATH / f"result_{CONTROL}_{MONTH}_{time_now}.xlsx"
 # --------Mail content ------------
 saludo = "Hola Equipo,<br><br>"
 despedida = "<br><br>Saludos."
@@ -102,23 +104,32 @@ def approval_52(df_feed: pd.DataFrame):
     df_no_aprove = df_feed[df_feed["Approval"] == False]
     if not df_no_aprove.empty:
         print_mail(nota, df_no_aprove, no_aprove_mails, MONTH, CONTROL)
+        save_df(df_no_aprove, "df_no_aprove", REPORTE_EXCEL)
     if not df_aprove.empty:
         print(f"\n✅ Control 5.2 aprobado para:\n{df_aprove}\n")
+        save_df(df_aprove, "df_aprove", REPORTE_EXCEL)
 
 
 def approval_22_or_32(df_no_feed: pd.DataFrame, df_feed: pd.DataFrame):
     """This code is executed if df_feed is not empty and control is 2.2 or 3.2."""
     approved = approve_msg(APPOVAL_FOLDER)
+    complete = False
     if approved:
         if df_no_feed.empty:
             print(
-                f"\n✅ Control {CONTROL} aprobado para:\n{df_feed}\nNo se ejecuta Bot6.")
+                f"\n✅ Control {CONTROL} aprobado para:\n{df_feed}")
+            complete = True
         else:
             print(
                 f"\n⚠️  Control {CONTROL} incompleto, faltan usuarios por responder.")
     else:
         print(
             f"\n⚠️  Control {CONTROL} incompleto, no hay mail de aprobacion.")
+
+    list1 = [["2.2 or 3.2", approved, complete]]
+    df_complete = pd.DataFrame(
+        list1, columns=['Control', 'Approved_mail', 'Complete'])
+    save_df(df_complete, "df_complete", REPORTE_EXCEL)
 
 
 def df_no_feed_not_empty(df_no_feed: pd.DataFrame, last_exec_bot2: datetime):
@@ -138,8 +149,10 @@ def df_no_feed_not_empty(df_no_feed: pd.DataFrame, last_exec_bot2: datetime):
 
     if not df_inbox.empty:
         print_mail(nota, df_inbox, missing_justification_mails, MONTH, CONTROL)
+        save_df(df_inbox, "df_inbox", REPORTE_EXCEL)
     if not df_no_inbox.empty:
         print_mail(nota, df_no_inbox, no_justification_mails, MONTH, CONTROL)
+        save_df(df_no_inbox, "df_no_inbox", REPORTE_EXCEL)
 
 
 def bot4(df: pd.DataFrame, last_exec_bot2: datetime):
@@ -154,6 +167,8 @@ def bot4(df: pd.DataFrame, last_exec_bot2: datetime):
     print(df[[COLS_REPORT[0], "Feedback"]], "\n")
     df_feed = df[df["Feedback"] == True]
     df_no_feed = df[df["Feedback"] == False]
+    save_df(df_feed, "df_feed", REPORTE_EXCEL)
+    save_df(df_no_feed, "df_no_feed", REPORTE_EXCEL)
     if not df_no_feed.empty:
         df_no_feed_not_empty(df_no_feed, last_exec_bot2)
     if not df_feed.empty and CONTROL in ["OTB C2.2", "OTB C3.2"]:
