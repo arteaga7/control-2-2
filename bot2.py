@@ -58,7 +58,7 @@ Just a friendly reminder to please upload the Monthly Report for {CONTROL} for {
 The existing file structure remains unchanged.<br><br>
 The file name follows the format: Monthly Report_Control_Month_Year.<br><br>
 The file is saved in .xlsx format.<br><br><br><br>
-Example: Monthly Report_OTB C2.2_September_2026.xlsx.<br><br>
+Example: Monthly Report_{CONTROL}_{MONTH}_2026.xlsx.<br><br>
 {despedida}"""
 missing_evidence = f"""{saludo}Por favor subir la evidencia faltante para el mes "{MONTH}" del control "{CONTROL}".<br><br>\n{despedida}"""
 mising_responsibles = f"""{saludo}Por favor subir el {REPORT_NAME} Report con los responsables completos

@@ -201,7 +201,7 @@ def main():
         f"El Bot2 del control '{CONTROL}' se ejecuto correctamente el '{last_exec_bot2}'.")
     if not (datetime.now() > last_exec_bot2 + timedelta(minutes=retardo)):
         print(
-            f"\n🚨 El Bot2 se ejecuto recientemente (menos de {retardo} minutes), espere {retardo} minutes mas para ejecutar Bot4.")
+            f"\n🚨 El Bot2 se ejecuto recientemente (menos de {retardo} minutos), espere {retardo} minutos mas para ejecutar Bot4.")
         return False
 
     mailto_report = read_msg(folder_path=REPORT_FOLDER, n_mails=1,
