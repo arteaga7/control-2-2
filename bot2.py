@@ -1,7 +1,7 @@
 """
 bot2.py: Check if there is evidence in the corresponding folder and check if an email was sent
 to all the people responsible in the 'Responsable' column of the Report
-Executable:
+Executable for 'automatizacion2.bat':
 uv run pyinstaller --onefile --name bot2 --paths . --collect-all extract_msg bot2.py
 """
 
@@ -37,28 +37,28 @@ MONTH = args.month
 BOT = args.bot
 print(f"\nSe ejecuta {BOT} del control {CONTROL} para el mes {MONTH}.\n")
 COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
+REPORT_NAME = "Monthly"
+SHEET_NAME = "Rep. Auditoria"
 if CONTROL == "OTB C3.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C3.2"
-    REPORT_NAME = "Monthly"
-    SHEET_NAME = "Rep. Auditoria"
 elif CONTROL == "OTB C5.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C5.2"
-    REPORT_NAME = "CHI"
-    SHEET_NAME = "Reporte"
 elif CONTROL == "OTB C2.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C2.2"
-    REPORT_NAME = "Monthly"
-    SHEET_NAME = "Rep. Auditoria"
-
 REPORT_FOLDER = SHAREPOINT_PATH / MONTH / "1. Execution"
 log_file = UNILEVER_PATH / "control_logs.txt"
 # --------Mail content ------------
-saludo = "Hola Equipo,<br><br>\n"
-despedida = "Saludos.\n"
-missing_report = f"""{saludo}Por favor subir el {REPORT_NAME} Report con la estructura adecuada para el mes "{MONTH}" del control "{CONTROL}".<br><br>
+saludo = "Hi Team,<br><br>"
+despedida = "<br><br>Best regards,\n"
+missing_report = f"""{saludo}
+Just a friendly reminder to please upload the Monthly Report for {CONTROL} for {MONTH} 2026, ensuring that:<br><br>
+The existing file structure remains unchanged.<br><br>
+The file name follows the format: Monthly Report_Control_Month_Year.<br><br>
+The file is saved in .xlsx format.<br><br><br><br>
+Example: Monthly Report_OTB C2.2_September_2026.xlsx.<br><br>
 {despedida}"""
 missing_evidence = f"""{saludo}Por favor subir la evidencia faltante para el mes "{MONTH}" del control "{CONTROL}".<br><br>\n{despedida}"""
 mising_responsibles = f"""{saludo}Por favor subir el {REPORT_NAME} Report con los responsables completos
@@ -75,7 +75,7 @@ nota = "\n--------------------------------\nSe envia el siguiente correo...\n---
 
 
 def build_mail(cuerpo: str) -> str:
-    return f"Hola Equipo,<br><br>\n{cuerpo}<br><br>\nSaludos.\n"
+    return f"Hi Team,<br><br>\n{cuerpo}<br><br>\Best regards,\n"
 
 
 def main() -> bool:

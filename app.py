@@ -72,7 +72,7 @@ st.header("Select", divider="gray")
 col1, col2, col3 = st.columns(3)
 with col1:
     control = st.selectbox(
-        label="Control", options=['OTB C3.2', 'OTB C5.2', 'OTB C2.2']
+        label="Control", options=['OTB C2.2', 'OTB C3.2', 'OTB C5.2']
     )
 with col2:
     month = st.selectbox(

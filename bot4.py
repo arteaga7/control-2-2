@@ -36,60 +36,58 @@ UNILEVER_PATH = args.unilever_path
 CONTROL = args.control
 MONTH = args.month
 BOT = args.bot
-COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
 print(f"\nSe ejecuta {BOT} del control {CONTROL} para el mes {MONTH}.\n")
-
+COLS_REPORT = ["Reponsible", "Approver", "Line Manager", "Director"]
+REPORT_NAME = "Monthly"
+SHEET_NAME = "Rep. Auditoria"
 if CONTROL == "OTB C3.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C3.2"
-    REPORT_NAME = "Monthly"
-    SHEET_NAME = "Rep. Auditoria"
 elif CONTROL == "OTB C5.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C5.2"
-    REPORT_NAME = "CHI"
-    SHEET_NAME = "Reporte"
 elif CONTROL == "OTB C2.2":
     SHAREPOINT_PATH = Path(UNILEVER_PATH) / \
         "Evidence GCH - Documents" / "2026" / "OTB C2.2"
-    REPORT_NAME = "Monthly"
-    SHEET_NAME = "Rep. Auditoria"
-
 REPORT_FOLDER = SHAREPOINT_PATH / MONTH / "1. Execution"
 JUSTIFICATION_FOLDER = SHAREPOINT_PATH / MONTH / "2. Justification"
 APPOVAL_FOLDER = SHAREPOINT_PATH / MONTH / "3. Approval"
 CAPGEMINI_FOLDER_PATH = Path(UNILEVER_PATH) / "SKY_CE - emails_capgemini"
 log_file = UNILEVER_PATH / "control_logs.txt"
-retardo = 2
+retardo = 5
 time_now = datetime.now().strftime('%Y-%m-%d %H-%M')
 REPORTE_EXCEL = UNILEVER_PATH / f"result_{CONTROL}_{MONTH}_{time_now}.xlsx"
 # --------Mail content ------------
-saludo = "Hola Equipo,<br><br>"
-despedida = "<br><br>Saludos."
-missing_justification_mails = """Hola Equipo,<br><br>
-Por favor subir al SharePoint los mails de justificacion faltantes:<br><br>
+saludo = "Hi Team,<br><br>"
+despedida = "<br><br>Best regards,\n"
+missing_justification_mails = """Hi Team,<br><br>
+The following responsible persons have pending justifications for control {control}:
+<br><br>
 {df}
 <br><br>
-Para el mes "{mes}" del control "{control}".
+Could you please check if their responses are still pending upload to SharePoint? If the responses have not been received, please send them a friendly reminder.
 <br><br>
-Saludos."""
-no_justification_mails = """Hola Equipo,<br><br>
+Thank you for your support.<br><br>
+Best regards,"""
+no_justification_mails = """Hi Team,<br><br>
 Las siguientes personas no enviaron sus emails de justificacion:<br><br>
 {df}
 <br><br>
 Para el mes "{mes}" del control "{control}".<br><br>
 Por favor enviar email a sus respectivos WL2 (Line Manager).
 <br><br>
-Saludos."""
-no_aprove_mails = """Hola Equipo,<br><br>
+Best regards,"""
+no_aprove_mails = """Hi Team,<br><br>
 Las siguientes personas no enviaron sus emails de aprobacion:<br><br>
 {df}
 <br><br>
 Para el mes "{mes}" del control "{control}".<br><br>
 Por favor revisar el inbox y actualizar el SharePoint con los emails de aprobacion (si aplica).
 <br><br>
-Saludos."""
-success_template = f"""{saludo}Control "{CONTROL}" completo para el mes "{MONTH}"{despedida}."""
+Best regards,"""
+success_template = f"""{saludo}
+The execution of control {CONTROL} for {MONTH} 2026 is complete, with all required evidence, justifications, and approvals available in SharePoint.
+{despedida}<br><br>GCH Bot"""
 nota = "\n--------------------------------\nSe envia el siguiente correo...\n--------------------------------\n"
 
 
