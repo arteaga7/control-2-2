@@ -72,8 +72,8 @@ def notify(mensaje_log: str, correo_html: str, control: str):
 def print_mail(nota: str, df: pd.DataFrame, template: str, mes: str, control: str):
     """Print and send Dataframe with html format"""
     mail_terminal = template.replace("<br><br>", "\n").format(
-        df=df.to_string(index=False), mes=mes, control=control)
+        df=df.to_string(index=False), MONTH=mes, CONTROL=control)
     print(f"{nota}{mail_terminal}")
     mail = template.format(
-        df=df.to_html(index=False), mes=mes, control=control)
+        df=df.to_html(index=False), MONTH=mes, CONTROL=control)
     send_mail(mail, control)

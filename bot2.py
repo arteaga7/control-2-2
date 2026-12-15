@@ -26,8 +26,8 @@ else:
 load_dotenv(PROJECT_DIR / ".env")
 parser = argparse.ArgumentParser()
 parser.add_argument("--unilever_path", type=Path,
-                    default=Path(r"C:\Users\Bulmaro.Espinoza\Unilever"))
-parser.add_argument("--control", default="OTB C3.2")
+                    default=Path(r"C:\SharePoints\Unilever"))
+parser.add_argument("--control", default="OTB C5.2")
 parser.add_argument("--month", default="10. Octubre")
 parser.add_argument("--bot", default="Bot2")
 args = parser.parse_args()
@@ -52,7 +52,7 @@ REPORT_FOLDER = SHAREPOINT_PATH / MONTH / "1. Execution"
 log_file = UNILEVER_PATH / "control_logs.txt"
 # --------Mail content ------------
 saludo = "Hi Team,<br><br>"
-despedida = "<br><br>Best regards,\n"
+despedida = "<br><br>Best regards,"
 missing_report = f"""{saludo}
 Just a friendly reminder to please upload the Monthly Report for {CONTROL} for {MONTH} 2026, ensuring that:<br><br>
 The existing file structure remains unchanged.<br><br>
@@ -60,22 +60,20 @@ The file name follows the format: Monthly Report_Control_Month_Year.<br><br>
 The file is saved in .xlsx format.<br><br><br><br>
 Example: Monthly Report_{CONTROL}_{MONTH}_2026.xlsx.<br><br>
 {despedida}"""
-missing_evidence = f"""{saludo}Por favor subir la evidencia faltante para el mes "{MONTH}" del control "{CONTROL}".<br><br>\n{despedida}"""
-mising_responsibles = f"""{saludo}Por favor subir el {REPORT_NAME} Report con los responsables completos
-para el mes "{MONTH}" del control "{CONTROL}".<br><br>\n{despedida}"""
-mismatch_sent_template = """Hola Equipo,<br><br>
-Por favor mandar un correo complementario a las personas que faltaron:<br><br>
+missing_evidence = f"""{saludo}
+Just a friendly reminder to please upload the missing evidence for {CONTROL} for {MONTH} 2026.
+<br><br>{despedida}"""
+mising_responsibles = f"""{saludo}
+Just a friendly reminder to please upload the Monthly Report with all responsible persons for {CONTROL} for {MONTH} 2026.
+<br><br>{despedida}"""
+mismatch_sent_template = """Hi Team,<br><br>
+Please send a follow-up email to the people who missed it, for {CONTROL} for {MONTH} 2026:<br><br>
 {df}
-<br><br>
-Para el mes "{mes}" del control "{control}".
-<br><br>
-Saludos.\n"""
-bot2_success = f"""{saludo}La evidencia se recibio con exito para el mes "{MONTH}" del control "{CONTROL}".<br><br>\n{despedida}"""
+<br><br>Best regards,"""
+bot2_success = f"""{saludo}
+The evidence was received successfully for {CONTROL} for {MONTH} 2026.
+<br><br>{despedida}"""
 nota = "\n--------------------------------\nSe envia el siguiente correo...\n--------------------------------\n"
-
-
-def build_mail(cuerpo: str) -> str:
-    return f"Hi Team,<br><br>\n{cuerpo}<br><br>\Best regards,\n"
 
 
 def main() -> bool:

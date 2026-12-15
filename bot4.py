@@ -4,7 +4,6 @@ Executable:
 uv run pyinstaller --onefile --name bot4 --paths . --collect-all extract_msg bot4.py
 """
 from mod_4.approve import approve_msg, save_df
-from mod_4.inbox import post_inbox, extract_from_inbox
 from mod_2.mail import read_msg, print_mail
 from mod_2.report import read_xlsx, compare_col_content
 import pandas as pd
@@ -52,42 +51,31 @@ elif CONTROL == "OTB C2.2":
 REPORT_FOLDER = SHAREPOINT_PATH / MONTH / "1. Execution"
 JUSTIFICATION_FOLDER = SHAREPOINT_PATH / MONTH / "2. Justification"
 APPOVAL_FOLDER = SHAREPOINT_PATH / MONTH / "3. Approval"
-CAPGEMINI_FOLDER_PATH = Path(UNILEVER_PATH) / "SKY_CE - emails_capgemini"
+# CAPGEMINI_FOLDER_PATH = Path(UNILEVER_PATH) / "SKY_CE - emails_capgemini"
 log_file = UNILEVER_PATH / "control_logs.txt"
-retardo = 5
+retardo = 2
 time_now = datetime.now().strftime('%Y-%m-%d %H-%M')
 REPORTE_EXCEL = UNILEVER_PATH / f"result_{CONTROL}_{MONTH}_{time_now}.xlsx"
 # --------Mail content ------------
-saludo = "Hi Team,<br><br>"
-despedida = "<br><br>Best regards,\n"
 missing_justification_mails = """Hi Team,<br><br>
-The following responsible persons have pending justifications for control {control}:
-<br><br>
+The following responsible persons have pending justifications for control {CONTROL}:<br><br>
 {df}
 <br><br>
-Could you please check if their responses are still pending upload to SharePoint? If the responses have not been received, please send them a friendly reminder.
-<br><br>
+Could you please check if their responses are still pending upload to SharePoint?<br><br>
+If the responses have not been received, please send them a friendly reminder.<br><br>
 Thank you for your support.<br><br>
 Best regards,"""
-no_justification_mails = """Hi Team,<br><br>
-Las siguientes personas no enviaron sus emails de justificacion:<br><br>
-{df}
-<br><br>
-Para el mes "{mes}" del control "{control}".<br><br>
-Por favor enviar email a sus respectivos WL2 (Line Manager).
-<br><br>
-Best regards,"""
 no_aprove_mails = """Hi Team,<br><br>
-Las siguientes personas no enviaron sus emails de aprobacion:<br><br>
+The following responsible persons did not send their approval emails for control {CONTROL}, month {MONTH}:
+<br><br>
 {df}
 <br><br>
-Para el mes "{mes}" del control "{control}".<br><br>
-Por favor revisar el inbox y actualizar el SharePoint con los emails de aprobacion (si aplica).
-<br><br>
+Could you please check if their emails are still pending upload to SharePoint? (if applicable).<br><br>
+Thank you for your support.<br><br>
 Best regards,"""
-success_template = f"""{saludo}
+success_template = f"""Hi Team,<br><br>
 The execution of control {CONTROL} for {MONTH} 2026 is complete, with all required evidence, justifications, and approvals available in SharePoint.
-{despedida}<br><br>GCH Bot"""
+<br><br>Best regards,<br><br>GCH Bot"""
 nota = "\n--------------------------------\nSe envia el siguiente correo...\n--------------------------------\n"
 
 
@@ -130,27 +118,11 @@ def approval_22_or_32(df_no_feed: pd.DataFrame, df_feed: pd.DataFrame):
     save_df(df_complete, "df_complete", REPORTE_EXCEL)
 
 
-def df_no_feed_not_empty(df_no_feed: pd.DataFrame, last_exec_bot2: datetime):
+def df_no_feed_not_empty(df_no_feed: pd.DataFrame):
     """This code is executed if df_no_feed is not empty."""
-    post_inbox()
-    remitentes = extract_from_inbox(CAPGEMINI_FOLDER_PATH, last_exec_bot2)
-    if len(remitentes) > 0:
-        print("Se encontraron emails en inbox de los siguientes responsables:\n")
-        for i in remitentes:
-            print(i)
-    df_no_feed = compare_col_content(df=df_no_feed, col=COLS_REPORT[0],
-                                     new_col="Inbox", mails=remitentes)
-    df_inbox = df_no_feed.loc[df_no_feed["Inbox"] == True,
-                              [COLS_REPORT[0], "Inbox"]]
-    df_no_inbox = df_no_feed.loc[df_no_feed["Inbox"] == False,
-                                 [COLS_REPORT[0], "Inbox", COLS_REPORT[2]]]
-
-    if not df_inbox.empty:
-        print_mail(nota, df_inbox, missing_justification_mails, MONTH, CONTROL)
-        save_df(df_inbox, "df_inbox", REPORTE_EXCEL)
-    if not df_no_inbox.empty:
-        print_mail(nota, df_no_inbox, no_justification_mails, MONTH, CONTROL)
-        save_df(df_no_inbox, "df_no_inbox", REPORTE_EXCEL)
+    print_mail(nota, df_no_feed,
+               missing_justification_mails, MONTH, CONTROL)
+    save_df(df_no_feed, "df_no_feed", REPORTE_EXCEL)
 
 
 def bot4(df: pd.DataFrame, last_exec_bot2: datetime):
@@ -166,9 +138,8 @@ def bot4(df: pd.DataFrame, last_exec_bot2: datetime):
     df_feed = df[df["Feedback"] == True]
     df_no_feed = df[df["Feedback"] == False]
     save_df(df_feed, "df_feed", REPORTE_EXCEL)
-    save_df(df_no_feed, "df_no_feed", REPORTE_EXCEL)
     if not df_no_feed.empty:
-        df_no_feed_not_empty(df_no_feed, last_exec_bot2)
+        df_no_feed_not_empty(df_no_feed)
     if not df_feed.empty and CONTROL in ["OTB C2.2", "OTB C3.2"]:
         approval_22_or_32(df_no_feed, df_feed)
     if not df_feed.empty and CONTROL == "OTB C5.2":

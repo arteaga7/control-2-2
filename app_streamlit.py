@@ -86,8 +86,6 @@ with col3:
 # Run ------------------------------------------
 st.header("Run")
 if st.button(f"Run {bot}"):
-    if bot == 'Bot4':
-        st.write("Verifying inbox, please wait a few seconds...\n")
     folder = st.session_state.get("folder")
     if not folder:
         st.error("Select the Unilever SharePoint folder first.")

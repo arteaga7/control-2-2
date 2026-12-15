@@ -79,7 +79,7 @@ def clasificar_texto(texto) -> bool:
 
     if len(positivos_encontrados) > 0:
         print(
-            f"Email de aprobacion encontrado. Coincidencias positivas: {positivos_encontrados}")
+            f"\nEmail de aprobacion encontrado. Coincidencias positivas: {positivos_encontrados}")
         return True
     else:
         # print(f"Coincidencias negativas: {negativos_encontrados}")
