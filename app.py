@@ -98,7 +98,7 @@ $("btnFolder").addEventListener("click", async () => {
 
 $("btnRun").addEventListener("click", async () => {
   const bot = $("bot").value, out = $("output");
-  out.innerHTML = (bot === "Bot4" ? '<p>Verifying inbox, please wait a few seconds...</p>' : '')
+  out.innerHTML = (bot === "Bot4" ? '<p>Please wait a few seconds...</p>' : '')
                 + `<div class="info">Running ${bot}...</div>`;
   $("btnRun").disabled = true;
   try {

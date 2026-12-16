@@ -26,7 +26,7 @@ else:
 load_dotenv(PROJECT_DIR / ".env")
 parser = argparse.ArgumentParser()
 parser.add_argument("--unilever_path", type=Path,
-                    default=Path(r"C:\SharePoints\Unilever"))
+                    default=Path(r"C:\Users\Bulmaro.Espinoza\Unilever"))
 parser.add_argument("--control", default="OTB C5.2")
 parser.add_argument("--month", default="10. Octubre")
 parser.add_argument("--bot", default="Bot2")
@@ -50,6 +50,7 @@ elif CONTROL == "OTB C2.2":
         "Evidence GCH - Documents" / "2026" / "OTB C2.2"
 REPORT_FOLDER = SHAREPOINT_PATH / MONTH / "1. Execution"
 log_file = UNILEVER_PATH / "control_logs.txt"
+bot2_success_email_to = "Bulmaro.Espinoza@unilever.com"
 # --------Mail content ------------
 saludo = "Hi Team,<br><br>"
 despedida = "<br><br>Best regards,"
@@ -61,18 +62,21 @@ The file is saved in .xlsx format.<br><br><br><br>
 Example: Monthly Report_{CONTROL}_{MONTH}_2026.xlsx.<br><br>
 {despedida}"""
 missing_evidence = f"""{saludo}
-Just a friendly reminder to please upload the missing evidence for {CONTROL} for {MONTH} 2026.
+Just a friendly reminder to please upload the missing evidence for {CONTROL} for {MONTH}.
 <br><br>{despedida}"""
-mising_responsibles = f"""{saludo}
-Just a friendly reminder to please upload the Monthly Report with all responsible persons for {CONTROL} for {MONTH} 2026.
-<br><br>{despedida}"""
-mismatch_sent_template = """Hi Team,<br><br>
-Please send a follow-up email to the people who missed it, for {CONTROL} for {MONTH} 2026:<br><br>
+
+mising_responsibles = """Hi Team,<br><br>
+We noticed that the following responsible persons were not included in the initial email for {CONTROL} for {MONTH}:
+<br><br>
 {df}
-<br><br>Best regards,"""
-bot2_success = f"""{saludo}
-The evidence was received successfully for {CONTROL} for {MONTH} 2026.
-<br><br>{despedida}"""
+<br><br>
+Could you please help us send them the corresponding action plan requests?<br><br>
+Thank you for your support.<br><br>
+Best regards,"""
+
+bot2_success = f"""Hi,<br><br>
+This is to confirm that the evidence for {CONTROL} for {MONTH} 2026 was successfully uploaded to SharePoint and the corresponding email was sent.
+{despedida}<br><br>GCH Bot"""
 nota = "\n--------------------------------\nSe envia el siguiente correo...\n--------------------------------\n"
 
 
@@ -88,7 +92,7 @@ def main() -> bool:
     df = read_xlsx(REPORT_FOLDER, COLS_REPORT, REPORT_NAME, SHEET_NAME)
     if df.empty:
         notify(
-            f"\n🚨 No hay {REPORT_NAME} Report.{nota}", missing_report, CONTROL)
+            f"\n🚨 No hay {REPORT_NAME} Report.{nota}", missing_report, CONTROL, MONTH)
         return False
 
     mailto_report = read_msg(folder_path=REPORT_FOLDER, n_mails=1,
@@ -96,26 +100,27 @@ def main() -> bool:
 
     if len(mailto_report) == 0:
         notify(
-            f"\n🚨 No hay correo de evidencia para evaluar.{nota}", missing_evidence, CONTROL)
+            f"\n🚨 No hay correo de evidencia para evaluar.{nota}", missing_evidence, CONTROL, MONTH)
         return False
 
     df = df.drop_duplicates(subset=[COLS_REPORT[0]])
     df_na = df[df[COLS_REPORT[0]].isna()]
     if not df_na.empty:
-        notify(
-            f"\n⚠️ Hay Responsables con valores nulos.\n{nota}", mising_responsibles, CONTROL)
+        print(
+            f"\n⚠️ Hay Responsables con valores nulos.\n{nota}")
         df = df[df[COLS_REPORT[0]].notna()]
 
     df = compare_col_content(df=df, col=COLS_REPORT[0],
-                             new_col="Enviado", mails=mailto_report)
+                             new_col="Sent", mails=mailto_report)
     print("--------------------------------")
-    print("Personas responsables:\n", df[[COLS_REPORT[0], "Enviado"]], "\n")
-    if df["Enviado"].all():
-        notify(f"\n✅ Ejecución correcta.{nota}", bot2_success, CONTROL)
+    print("Personas responsables:\n", df[[COLS_REPORT[0], "Sent"]], "\n")
+    if df["Sent"].all():
+        notify(f"\n✅ Ejecución correcta.{nota}",
+               bot2_success, CONTROL, MONTH, bot2_success_email_to)
     else:
-        df_not_sent = df.loc[df["Enviado"] == False,
-                             [COLS_REPORT[0], "Enviado"]]
-        print_mail(nota, df_not_sent, mismatch_sent_template, MONTH, CONTROL)
+        df_not_sent = df.loc[df["Sent"] == False,
+                             [COLS_REPORT[0], "Sent"]]
+        print_mail(nota, df_not_sent, mising_responsibles, MONTH, CONTROL)
         print("\n⚠️  Control incompleto.")
     return True
 

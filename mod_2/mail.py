@@ -1,5 +1,6 @@
 # mail.py
 from pathlib import Path
+from typing import Optional
 import extract_msg
 from mod_2.report import get_files
 import re
@@ -10,6 +11,8 @@ import pandas as pd
 import os
 
 nota = "\n\nSe envia el sig. correo...\n\n"
+EMAIL = "Bulmaro.Espinoza@unilever.com"
+EMAIl_CC = "Antonio.Arteaga@Unilever.com"
 
 
 def extract_emails(texto: str) -> list[str]:
@@ -45,35 +48,36 @@ def read_msg(folder_path: Path, n_mails: int | None = None,
     return addresses
 
 
-def send_mail(body_mail: str, control: str) -> None:
+def send_mail(body_mail: str, control: str, month: str, success_to: Optional[str] = None) -> None:
     """Send email"""
     URL = os.environ.get("EMAIL_URL")
     if not URL:
         raise RuntimeError(
             "Falta INBOX_URL en el archivo .env junto al .exe")
     headers = {"Content-Type": "application/json"}
+    email_to = success_to if success_to is not None else EMAIL
     json_file = json.dumps({
         "mode": "refresh",
-        "email": "Bulmaro.Espinoza@unilever.com",
-        "cc": "Antonio.Arteaga@Unilever.com",
-        "subject": f"Control {control} - Pruebita BOT",
+        "email": email_to,
+        "cc": EMAIl_CC,
+        "subject": f"Control {control}, month {month}",
         "body": body_mail
     })
     response = requests.post(URL, data=json_file,  headers=headers, timeout=30)
     print("\nSend mail status code: ", response.status_code, response.text)
 
 
-def notify(mensaje_log: str, correo_html: str, control: str):
+def notify(mensaje_log: str, correo_html: str, control: str, mes: str, success_to: Optional[str] = None):
     """Imprime un mensaje de log y envía el correo correspondiente."""
     print(mensaje_log + correo_html.replace("<br><br>", "\n"))
-    send_mail(correo_html, control)
+    send_mail(correo_html, control, mes, success_to)
 
 
-def print_mail(nota: str, df: pd.DataFrame, template: str, mes: str, control: str):
+def print_mail(nota: str, df: pd.DataFrame, template: str, mes: str, control: str, success_to: Optional[str] = None):
     """Print and send Dataframe with html format"""
     mail_terminal = template.replace("<br><br>", "\n").format(
         df=df.to_string(index=False), MONTH=mes, CONTROL=control)
     print(f"{nota}{mail_terminal}")
     mail = template.format(
         df=df.to_html(index=False), MONTH=mes, CONTROL=control)
-    send_mail(mail, control)
+    send_mail(mail, control, mes, success_to)

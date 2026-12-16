@@ -46,25 +46,6 @@ def extraer_from(path: str | Path, exec_date: datetime) -> str:
     return correos[0] if correos else ""
 
 
-def extract_from_inbox(folder_path: str | Path, exec_date: datetime) -> list[str]:
-    """Regresa la lista de remitentes (From) de todos los archivos mas recientes que
-    la fecha 'exec_date' de la carpeta sharepoint (inbox)."""
-    remitentes = []
-
-    for archivo in sorted(Path(folder_path).iterdir()):
-        # Omite subcarpetas y archivos ocultos/temporales de sincronización (.xxxx)
-        if not archivo.is_file() or archivo.name.startswith((".", "~$")):
-            continue
-        try:
-            frm = extraer_from(archivo, exec_date)
-            if frm:
-                remitentes.append(frm)
-        except Exception as e:
-            print(f"[ERROR] {archivo.name}: {e}")
-
-    return list(dict.fromkeys(remitentes))
-
-
 def post_inbox():
     """Post API Rest to trigger PowerAutomate to check inbox"""
     url = os.getenv("INBOX_URL")

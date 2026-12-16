@@ -56,6 +56,7 @@ log_file = UNILEVER_PATH / "control_logs.txt"
 retardo = 2
 time_now = datetime.now().strftime('%Y-%m-%d %H-%M')
 REPORTE_EXCEL = UNILEVER_PATH / f"result_{CONTROL}_{MONTH}_{time_now}.xlsx"
+bot4_success_email_to = "Bulmaro.Espinoza@unilever.com"
 # --------Mail content ------------
 missing_justification_mails = """Hi Team,<br><br>
 The following responsible persons have pending justifications for control {CONTROL}:<br><br>
@@ -73,7 +74,7 @@ The following responsible persons did not send their approval emails for control
 Could you please check if their emails are still pending upload to SharePoint? (if applicable).<br><br>
 Thank you for your support.<br><br>
 Best regards,"""
-success_template = f"""Hi Team,<br><br>
+success_template = f"""Hi,<br><br>
 The execution of control {CONTROL} for {MONTH} 2026 is complete, with all required evidence, justifications, and approvals available in SharePoint.
 <br><br>Best regards,<br><br>GCH Bot"""
 nota = "\n--------------------------------\nSe envia el siguiente correo...\n--------------------------------\n"
@@ -104,6 +105,8 @@ def approval_22_or_32(df_no_feed: pd.DataFrame, df_feed: pd.DataFrame):
         if df_no_feed.empty:
             print(
                 f"\n✅ Control {CONTROL} aprobado para:\n{df_feed}")
+            print_mail(nota, df_feed, success_template,
+                       MONTH, CONTROL, bot4_success_email_to)
             complete = True
         else:
             print(
@@ -125,7 +128,7 @@ def df_no_feed_not_empty(df_no_feed: pd.DataFrame):
     save_df(df_no_feed, "df_no_feed", REPORTE_EXCEL)
 
 
-def bot4(df: pd.DataFrame, last_exec_bot2: datetime):
+def bot4(df: pd.DataFrame):
     """Specific functions of Bot4"""
     from_justification = []
     from_justification = read_msg(folder_path=JUSTIFICATION_FOLDER,
@@ -188,9 +191,9 @@ def main():
         print("\n⚠️ Hay Responsables con valores nulos")
     df = df[df[COLS_REPORT[0]].notna()]
     df = compare_col_content(df=df, col=COLS_REPORT[0],
-                             new_col="Enviado", mails=mailto_report)
+                             new_col="Sent", mails=mailto_report)
     # Bot2 does not performe the following
-    bot4(df, last_exec_bot2)
+    bot4(df)
     return True
 
 
