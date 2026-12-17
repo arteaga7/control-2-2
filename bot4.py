@@ -3,7 +3,7 @@ bot4.py: Check if there are evidences (*.msg) in "2. Justification" folder...
 Executable:
 uv run pyinstaller --onefile --name bot4 --paths . --collect-all extract_msg bot4.py
 """
-from mod_4.approve import approve_msg, save_df
+from mod_4.approve import approve_msg, save_df, compare_multiple_col_content_52
 from mod_2.mail import read_msg, print_mail
 from mod_2.report import read_xlsx, compare_col_content, separar_responsables
 import pandas as pd
@@ -85,8 +85,8 @@ def approval_52(df_feed: pd.DataFrame):
     from_approval = []
     from_approval = read_msg(folder_path=APPOVAL_FOLDER,
                              extension="*.msg", property="sender")
-    df_feed = compare_col_content(df=df_feed, col=COLS_REPORT[0],
-                                  new_col="Approval", mails=from_approval)
+    df_feed = compare_multiple_col_content_52(df=df_feed, cols=COLS_REPORT,
+                                              new_col="Approval", mails=from_approval)
     df_aprove = df_feed[df_feed["Approval"] == True]
     df_no_aprove = df_feed[df_feed["Approval"] == False]
     if not df_no_aprove.empty:

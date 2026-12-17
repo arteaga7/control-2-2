@@ -111,3 +111,14 @@ def save_df(df, nombre_hoja, ruta):
     else:
         with pd.ExcelWriter(ruta, engine="openpyxl", mode="w") as writer:
             df.to_excel(writer, sheet_name=nombre_hoja, index=False)
+
+
+def compare_multiple_col_content_52(df: pd.DataFrame, cols: list[str], new_col: str,
+                                    mails: list[str]) -> pd.DataFrame:
+    """Compare content in columns "cols" with "mails" and create a new column
+    (True if any column matches)"""
+    df = df.copy()
+    for col in cols:
+        df[col] = df[col].str.lower()
+    df[new_col] = df[cols].isin(mails).any(axis=1)
+    return df
