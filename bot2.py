@@ -62,7 +62,7 @@ The file is saved in .xlsx format.<br><br><br><br>
 Example: Monthly Report_{CONTROL}_{MONTH}_2026.xlsx.<br><br>
 {despedida}"""
 missing_evidence = f"""{saludo}
-Just a friendly reminder to please upload the missing evidence for {CONTROL} for {MONTH}.
+Just a friendly reminder to please upload the missing email for {CONTROL} for {MONTH}.
 <br><br>{despedida}"""
 
 mising_responsibles = """Hi Team,<br><br>
