@@ -47,3 +47,18 @@ def compare_col_content(df: pd.DataFrame, col: str, new_col: str,
     df[col] = df[col].str.lower()
     df[new_col] = df[col].isin(mails)
     return df
+
+
+def separar_responsables(df: pd.DataFrame, columna: str = "Reponsible") -> pd.DataFrame:
+    """Crea una fila por cada email en la columna indicada (separados por ';')."""
+    df = df.copy()
+    df[columna] = (
+        df[columna]
+        .astype("string")
+        .str.split(";")
+    )
+    df = df.explode(columna)
+    df[columna] = df[columna].str.strip()
+    # Elimina los elementos vacíos (por ejemplo, si hay ';' al final)
+    df = df[df[columna].notna() & (df[columna] != "")]
+    return df.reset_index(drop=True)

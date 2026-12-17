@@ -6,7 +6,7 @@ uv run pyinstaller --onefile --name bot2 --paths . --collect-all extract_msg bot
 """
 
 from mod_2.mail import read_msg, notify, print_mail
-from mod_2.report import read_xlsx, compare_col_content
+from mod_2.report import read_xlsx, compare_col_content, separar_responsables
 from dotenv import load_dotenv
 from datetime import datetime
 import argparse
@@ -94,7 +94,7 @@ def main() -> bool:
         notify(
             f"\n🚨 No hay {REPORT_NAME} Report.{nota}", missing_report, CONTROL, MONTH)
         return False
-
+    df = separar_responsables(df, COLS_REPORT[0])
     mailto_report = read_msg(folder_path=REPORT_FOLDER, n_mails=1,
                              extension="*.msg", property="to")
 

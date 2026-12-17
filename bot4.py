@@ -5,7 +5,7 @@ uv run pyinstaller --onefile --name bot4 --paths . --collect-all extract_msg bot
 """
 from mod_4.approve import approve_msg, save_df
 from mod_2.mail import read_msg, print_mail
-from mod_2.report import read_xlsx, compare_col_content
+from mod_2.report import read_xlsx, compare_col_content, separar_responsables
 import pandas as pd
 from dotenv import load_dotenv
 from datetime import datetime, timedelta
@@ -163,7 +163,7 @@ def main():
         print(f"\n🚨 No hay {REPORT_NAME} Report. Ejecute 'Bot2' para mandar correo correspondiente " +
               "o si hizo modificaciones recientemente, espere unos minutos y vuelva a intentar.")
         return False
-
+    df = separar_responsables(df, COLS_REPORT[0])
     df_time = pd.read_csv(
         log_file, sep="\t", header=None, names=["Control", "Bot", "Mes", "Fecha", "Exito"], parse_dates=["Fecha"]
     )
